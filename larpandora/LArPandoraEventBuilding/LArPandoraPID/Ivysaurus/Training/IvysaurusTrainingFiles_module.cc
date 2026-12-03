@@ -8,6 +8,7 @@
 #include "art/Framework/Core/EDAnalyzer.h"
 // LArSoft
 #include "nusimdata/SimulationBase/MCParticle.h"
+#include "nusimdata/SimulationBase/MCTruth.h"
 #include "larpandora/LArPandoraEventBuilding/LArPandoraPID/Ivysaurus/Managers/GridManager.h"
 #include "larpandora/LArPandoraEventBuilding/LArPandoraPID/Ivysaurus/Managers/PFPVarManager.h"
 #include "larpandora/LArPandoraEventBuilding/LArPandoraPID/Ivysaurus/Managers/TrackVarManager.h"
@@ -53,7 +54,8 @@ private:
   float m_recoEndZ;
   bool m_isPrimary;
   bool m_isDeltaRay;
-  bool m_isMichel;    
+  bool m_isMichel;
+  bool m_isCosmic;    
   // Plotting
   std::vector<std::vector<double>> m_spacePoints;
   std::vector<std::vector<double>> m_projectionsU;
@@ -218,7 +220,11 @@ void IvysaurusTrainingFiles::analyze(const art::Event &evt)
 
             if ((absPDG != 13) && (absPDG != 2212) && (absPDG != 211) && (absPDG != 11) && (absPDG != 22) && (absPDG != 321))
                 continue;
-            
+                        
+            // Is Cosmic?
+            art::Ptr<simb::MCTruth> mcTruth = piServ->TrackIdToMCTruth_P(g4id); 
+            m_isCosmic = (mcTruth->Origin() == simb::kCosmicRay);
+
             // Is Michel or DR? (ignore 'primaries')
             if ((absPDG == 11) && (mcParticle->Mother() != 0))
             {
@@ -410,6 +416,7 @@ void IvysaurusTrainingFiles::Reset()
   m_isPrimary = false;
   m_isDeltaRay = false;
   m_isMichel = false;  
+  m_isCosmic = false;
   // Plotting
   m_spacePoints.clear();
   m_projectionsU.clear();
@@ -479,7 +486,8 @@ void IvysaurusTrainingFiles::beginJob()
     m_tree->Branch("RecoEndZ", &m_recoEndZ);    
     m_tree->Branch("IsPrimary", &m_isPrimary, "IsPrimary/O");
     m_tree->Branch("IsDeltaRay", &m_isDeltaRay, "IsDeltaRay/O");
-    m_tree->Branch("IsMichel", &m_isMichel, "IsMichel/O");        
+    m_tree->Branch("IsMichel", &m_isMichel, "IsMichel/O");
+    m_tree->Branch("IsCosmic", &m_isCosmic, "IsCosmic/O");        
     // Plotting
     if (m_writeVisualisationInfo)
     {
