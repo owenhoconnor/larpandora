@@ -153,8 +153,7 @@ int TrueParticleIDFromTotalRecoHits(detinfo::DetectorClocksData const& clockData
 
     for (const art::Ptr<recob::Hit> &hit : selectedHits)
     {
-        const int matchedID = TruthMatchUtils::TrueParticleID(clockData, hit, 0);
-
+        const int matchedID = TruthMatchUtils::TrueParticleID(clockData, hit, true);
         if (rollUpMap.find(matchedID) == rollUpMap.end())
             continue;
 
@@ -249,7 +248,7 @@ double CompletenessFromTrueParticleID(detinfo::DetectorClocksData const& clockDa
 
     for (art::Ptr<recob::Hit> hit : selectedHits)
     {
-        const int matchedID = TruthMatchUtils::TrueParticleID(clockData, hit, 0);
+        const int matchedID = TruthMatchUtils::TrueParticleID(clockData, hit, true);
         if (rollUpMap.find(matchedID) == rollUpMap.end()) { continue; }
         const int foldedID = rollUpMap.at(matchedID);     
         if (foldedID == trackID) nMatchesInSelHits++;
@@ -257,7 +256,7 @@ double CompletenessFromTrueParticleID(detinfo::DetectorClocksData const& clockDa
 
     for (art::Ptr<recob::Hit> hit : eventHits)
     {
-        const int matchedID = TruthMatchUtils::TrueParticleID(clockData, hit, 0);
+        const int matchedID = TruthMatchUtils::TrueParticleID(clockData, hit, true);
         if (rollUpMap.find(matchedID) == rollUpMap.end()) { continue; }
         const int foldedID = rollUpMap.at(matchedID);        
         if (foldedID == trackID) nMatchesInAllHits++;
@@ -277,7 +276,7 @@ double HitPurityFromTrueParticleID(detinfo::DetectorClocksData const& clockData,
 
     for (art::Ptr<recob::Hit> hit : selectedHits)
     {
-        const int matchedID = TruthMatchUtils::TrueParticleID(clockData, hit, 0);
+        const int matchedID = TruthMatchUtils::TrueParticleID(clockData, hit, true);
         if (rollUpMap.find(matchedID) == rollUpMap.end()) { continue; }
         const int foldedID = rollUpMap.at(matchedID);        
         if (foldedID == trackID) nMatchesInSelHits++;
