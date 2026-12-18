@@ -118,6 +118,7 @@ private:
   int m_candidateDRMinHits;
   float m_candidateDRMaxTrackScore;
   bool m_writeVisualisationInfo;
+  bool m_excludeCosmics;
 };
 
 DEFINE_ART_MODULE(IvysaurusTrainingFiles)
@@ -157,7 +158,8 @@ IvysaurusTrainingFiles::IvysaurusTrainingFiles(fhicl::ParameterSet const &pset) 
     m_purityThreshold(pset.get<float>("PurityThreshold")),
     m_candidateDRMinHits(pset.get<int>("CandidateDRMinHits")),
     m_candidateDRMaxTrackScore(pset.get<float>("CandidateDRMaxTrackScore")),    
-    m_writeVisualisationInfo(pset.get<bool>("WriteVisualisationInfo"))
+    m_writeVisualisationInfo(pset.get<bool>("WriteVisualisationInfo")),
+    m_excludeCosmics(pset.get<bool>("ExcludeCosmics"))
 {
 }
 
@@ -224,9 +226,11 @@ void IvysaurusTrainingFiles::analyze(const art::Event &evt)
             // Is Cosmic?
             art::Ptr<simb::MCTruth> mcTruth = piServ->TrackIdToMCTruth_P(g4id); 
             m_isCosmic = (mcTruth->Origin() == simb::kCosmicRay);
+            if(m_excludeCosmics && m_isCosmic)
+                continue;
 
             // Is Michel or DR? (ignore 'primaries')
-            if ((absPDG == 11) && (mcParticle->Mother() != 0))
+            if ((absPDG == 11) && (mcParticle->Mother() != 0 && mcParticle->Mother() != 10000000 && mcParticle->Mother() != 20000000))
             {
                 simb::MCParticle* parentMCParticle = piServ->ParticleList().at(mcParticle->Mother());
                 

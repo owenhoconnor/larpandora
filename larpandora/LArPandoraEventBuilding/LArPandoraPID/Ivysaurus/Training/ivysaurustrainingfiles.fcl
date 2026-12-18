@@ -23,6 +23,7 @@ ivysaurus_training_files:
   CandidateDRMinHits:       90
   CandidateDRMaxTrackScore: 0.6
   WriteVisualisationInfo:   false
+  ExcludeCosmics: false
 }
 
 END_PROLOG

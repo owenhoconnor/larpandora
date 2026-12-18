@@ -1,0 +1,3 @@
+#include "runIvysaurTrainingFiles.fcl"
+
+physics.analyzers.ivyTrain.ExcludeCosmics: false
